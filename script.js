@@ -5,6 +5,7 @@ const articleContent = $('#articleContent');
 let targetProximity = 0, currentProximity = 0, detector, cameraActive = false, latestFaceRatio = null;
 let readingRange = { far: null, comfortable: null, near: null }, calibrationStage = 0;
 let manualScale = 1, manualLeading = 1.62, highContrast = false;
+let currentObjectURL = null, gazeEnabled = false, gazeLowSince = null, lastGazeScroll = 0, gazeZoomDismissedUntil = 0;
 
 function setView(view) {
   document.querySelectorAll('[data-view-panel]').forEach((panel) => panel.hidden = panel.dataset.viewPanel !== view);
@@ -19,9 +20,12 @@ async function readServerResponse(response) {
 }
 function safeTextToHTML(text) { return text.trim().split(/\n\s*\n/).filter(Boolean).map((paragraph) => `<p>${escapeHTML(paragraph).replace(/\n/g, '<br>')}</p>`).join(''); }
 function escapeHTML(value) { const node = document.createElement('div'); node.textContent = value; return node.innerHTML; }
-function setArticle({ title, byline, siteName, excerpt, content, leadImage, sourceUrl }) {
-  $('#articleTitle').textContent = title || 'Untitled text'; $('#articleKicker').textContent = siteName || 'Your reading'; $('#articleMeta').textContent = [byline, excerpt].filter(Boolean).join(' · '); $('#sourceLabel').textContent = sourceUrl ? new URL(sourceUrl).hostname : 'Local text'; articleContent.innerHTML = content;
-  const image = $('#leadImage'), imageElement = $('#leadImageSrc'); if (leadImage) { imageElement.src = leadImage; imageElement.alt = title || 'Article image'; image.hidden = false; } else { image.hidden = true; }
+function setArticle({ title, byline, siteName, excerpt, content, leadImage, sourceUrl, kind = 'article' }) {
+  if (currentObjectURL && currentObjectURL !== sourceUrl) { URL.revokeObjectURL(currentObjectURL); currentObjectURL = null; }
+  $('#articleTitle').textContent = title || 'Untitled text'; $('#articleKicker').textContent = siteName || 'Your reading'; $('#articleMeta').textContent = [byline, excerpt].filter(Boolean).join(' · '); $('#sourceLabel').textContent = sourceUrl && !sourceUrl.startsWith('blob:') ? new URL(sourceUrl).hostname : 'Local document';
+  const isPDF = kind === 'pdf'; $('#articleShell').hidden = isPDF; $('#pdfReader').hidden = !isPDF;
+  if (isPDF) { if (sourceUrl?.startsWith('blob:')) currentObjectURL = sourceUrl; $('#pdfFrame').src = sourceUrl; $('#pdfOpenLink').href = sourceUrl; }
+  else { articleContent.innerHTML = content || '<p>No readable text was returned. Open the original source instead.</p>'; const image = $('#leadImage'), imageElement = $('#leadImageSrc'); if (leadImage) { imageElement.src = leadImage; imageElement.alt = title || 'Article image'; image.hidden = false; } else { image.hidden = true; } }
   setView('reader'); resetCalibration(); $('#calibration').hidden = false; $('#demoRange').value = 60; targetProximity = 0;
 }
 function setDemoDistance(cm) { targetProximity = Math.max(0, Math.min(1, (60 - cm) / 45)); }
@@ -51,7 +55,8 @@ $('#fileInput').addEventListener('change', async (event) => {
   if (['txt', 'md', 'html', 'htm'].includes(extension)) {
     const source = await file.text(); const content = ['html', 'htm'].includes(extension) ? new DOMParser().parseFromString(source, 'text/html').body.innerHTML : safeTextToHTML(source); setArticle({ title: file.name.replace(/\.[^.]+$/, ''), content }); return;
   }
-  if (!['pdf', 'doc', 'docx'].includes(extension)) return toast('Please choose a supported document type.');
+  if (extension === 'pdf') { const localPDF = URL.createObjectURL(file); setArticle({ kind: 'pdf', title: file.name.replace(/\.pdf$/i, ''), siteName: 'Local PDF', sourceUrl: localPDF }); return; }
+  if (!['doc', 'docx'].includes(extension)) return toast('Please choose a supported document type.');
   try {
     toast(`Reading ${file.name} locally…`);
     const data = new FormData(); data.append('file', file);
@@ -96,4 +101,32 @@ $('#confirmDistanceButton').addEventListener('click', () => {
   if (calibrationStage === 3) { $('#calibration').hidden = true; $('#sensorStatus').textContent = 'Personal comfort range is active — local only.'; return; }
   updateCalibrationUI();
 });
+function exitGazeZoom() { $('#readerView').classList.remove('gaze-zoom'); gazeZoomDismissedUntil = performance.now() + 5000; }
+function handleGaze(data) {
+  if (!gazeEnabled || !data) return;
+  const now = performance.now();
+  if (data.y > window.innerHeight * .82) {
+    gazeLowSince ??= now;
+    if (now - gazeLowSince > 750 && now - lastGazeScroll > 45) { window.scrollBy({ top: 10, behavior: 'smooth' }); lastGazeScroll = now; }
+  } else gazeLowSince = null;
+  if (currentProximity > .7 && now > gazeZoomDismissedUntil && !$('#articleShell').hidden) {
+    const box = $('#articleShell').getBoundingClientRect();
+    root.style.setProperty('--gaze-x', `${Math.max(0, Math.min(100, ((data.x - box.left) / box.width) * 100))}%`);
+    root.style.setProperty('--gaze-y', `${Math.max(0, Math.min(100, ((data.y - box.top) / box.height) * 100))}%`);
+    $('#readerView').classList.add('gaze-zoom');
+  }
+}
+async function toggleGazeReading() {
+  const button = $('#gazeToggle');
+  if (gazeEnabled) { gazeEnabled = false; button.setAttribute('aria-pressed', 'false'); button.textContent = 'Enable gaze reading'; exitGazeZoom(); window.webgazer?.pause?.(); return; }
+  if (!window.webgazer) return toast('WebGazer did not load. Check your internet connection and refresh.');
+  try {
+    window.saveDataAcrossSessions = false;
+    window.webgazer.setGazeListener(handleGaze).begin();
+    ['showVideoPreview', 'showPredictionPoints', 'showFaceOverlay', 'showFaceFeedbackBox'].forEach((method) => window.webgazer[method]?.(false));
+    gazeEnabled = true; button.setAttribute('aria-pressed', 'true'); button.textContent = 'Gaze reading on'; toast('Gaze reading is on. Look near the bottom to scroll; press Esc to exit magnification.');
+  } catch (error) { toast(`WebGazer could not start: ${error.message || error.name}`); }
+}
+$('#gazeToggle').addEventListener('click', toggleGazeReading);
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') exitGazeZoom(); });
 renderProximity();

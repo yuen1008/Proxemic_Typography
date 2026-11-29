@@ -8,6 +8,7 @@
     <title>Reading Room — Proxemic Typography</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="overrides.css" />
+    <link rel="stylesheet" href="gaze.css" />
   </head>
   <body>
     <header class="app-header">
@@ -25,9 +26,10 @@
         <p class="library-note">No account. No library history. The camera is optional and stays in this browser.</p>
       </section>
       <section class="view reader-view" id="readerView" data-view-panel="reader" hidden>
-        <div class="reader-toolbar"><button class="text-button" id="newTextButton">← New text</button><span id="sourceLabel">Local text</span><div><button class="text-button" id="controlsToggle" aria-expanded="false">Manual controls</button><button class="text-button" id="calibrateAgain">Calibrate range</button><button class="text-button" id="quietButton" aria-pressed="false">Quiet mode</button></div></div>
+        <div class="reader-toolbar"><button class="text-button" id="newTextButton">← New text</button><span id="sourceLabel">Local text</span><div><button class="text-button" id="gazeToggle" aria-pressed="false">Enable gaze reading</button><button class="text-button" id="controlsToggle" aria-expanded="false">Manual controls</button><button class="text-button" id="calibrateAgain">Calibrate range</button><button class="text-button" id="quietButton" aria-pressed="false">Quiet mode</button></div></div>
         <aside class="manual-controls" id="manualControls" hidden aria-label="Manual reading controls"><div><label for="fontChoice">Font</label><select id="fontChoice"><option value="literata">Literata</option><option value="atkinson">Atkinson Hyperlegible</option><option value="source">Source Serif 4</option></select><a href="https://fonts.google.com/" target="_blank" rel="noreferrer">Browse Google Fonts ↗</a></div><div><label for="fontSizeControl">Text size</label><input id="fontSizeControl" type="range" min="85" max="155" value="100" /><output id="fontSizeOutput">100%</output></div><div><label for="lineHeightControl">Line spacing</label><input id="lineHeightControl" type="range" min="140" max="220" value="162" /><output id="lineHeightOutput">1.62</output></div><div><label for="contrastChoice">Paper</label><select id="contrastChoice"><option value="soft">Soft paper</option><option value="high">High contrast</option></select></div><button class="text-button edit-button" id="editTextButton" aria-pressed="false">Edit imported text</button></aside>
-        <article class="article-shell"><header class="article-header"><p class="eyebrow" id="articleKicker">Your reading</p><h1 id="articleTitle">Untitled text</h1><p class="article-meta" id="articleMeta"></p></header><figure class="lead-image" id="leadImage" hidden><img id="leadImageSrc" alt="" /></figure><div class="article-content" id="articleContent"></div></article>
+        <article class="article-shell" id="articleShell"><header class="article-header"><p class="eyebrow" id="articleKicker">Your reading</p><h1 id="articleTitle">Untitled text</h1><p class="article-meta" id="articleMeta"></p></header><figure class="lead-image" id="leadImage" hidden><img id="leadImageSrc" alt="" /></figure><div class="article-content" id="articleContent"></div></article>
+        <section class="pdf-reader" id="pdfReader" hidden><div class="pdf-reader-note"><span>Original PDF embedded — not extracted, copied, or stored by Reading Room.</span><a id="pdfOpenLink" href="#" target="_blank" rel="noreferrer">Open source PDF</a></div><iframe id="pdfFrame" title="Embedded PDF document"></iframe></section>
         <aside class="proximity-dock" aria-live="polite"><div><span class="eyebrow">Reading distance</span><strong id="postureLabel">comfortable</strong></div><div class="distance-ring"><span id="distanceText">60</span><small>cm</small></div><p id="sensorStatus">Use the slider or calibrate your camera.</p><label for="demoRange">Demo distance</label><input id="demoRange" type="range" min="15" max="75" value="60" /></aside>
       </section>
       <section class="view about-view" id="aboutView" data-view-panel="about" hidden>
@@ -37,6 +39,6 @@
       </section>
     </main>
     <section class="calibration" id="calibration" role="dialog" aria-modal="true" aria-labelledby="calibrationTitle" hidden><div class="calibration-card"><p class="eyebrow">Set your personal comfort range</p><h2 id="calibrationTitle">Start upright.<br><em>Then map your range.</em></h2><p id="calibrationDescription">This is not a medical “best distance.” It maps your own supported-backrest, upright reading, and closest-readable positions using temporary face-size signals. No image is stored or uploaded.</p><p class="range-step" id="rangeStep">Step 1 of 3 · sit upright, shoulders supported.</p><div class="calibration-actions"><button class="primary-button" id="startCameraButton" type="button">Enable camera</button><button class="primary-button" id="confirmDistanceButton" type="button" disabled>Save upright position</button><button class="text-button" id="skipCameraButton" type="button">Use manual controls instead</button></div><p class="microcopy" id="calibrationMessage">You can recalibrate anytime.</p></div></section>
-    <div class="camera-preview" id="cameraPreview" hidden><video id="cameraVideo" autoplay muted playsinline></video><p id="cameraMessage">Camera off</p></div><div class="toast" id="toast" role="status"></div><script src="script.js"></script>
+    <div class="camera-preview" id="cameraPreview" hidden><video id="cameraVideo" autoplay muted playsinline></video><p id="cameraMessage">Camera off</p></div><div class="toast" id="toast" role="status"></div><script src="https://webgazer.cs.brown.edu/webgazer.js" defer></script><script src="script.js" defer></script>
   </body>
 </html>

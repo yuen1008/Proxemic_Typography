@@ -20,6 +20,10 @@ The first launch installs the required open-source packages. The server binds on
 
 Links that require a university-library login or paywall cannot be fetched directly. Download those materials first and upload the file instead.
 
+### PDF handling
+
+PDFs are **embedded in the browser's native PDF viewer**, rather than extracted or reflowed into Reading Room text. The app does not parse, copy, save, or transmit PDF contents. A public URL that resolves to a PDF is embedded in the same way; if the originating site disallows embedding, use the `Open source PDF` link.
+
 ## Manual controls
 
 Use **Manual controls** in the reader to:
@@ -43,6 +47,16 @@ If camera sensing is enabled, calibration captures three face-size signals:
 
 This creates a *personal comfort range*, not a medical assessment or a universal “healthy distance.” As the reader approaches their personal close limit, the page enlarges text, increases line spacing, warms the paper color, and eventually offers a quiet pause prompt.
 
+## Gaze-guided reading
+
+Select **Enable gaze reading** in the reader toolbar to opt in to WebGazer.js. After the browser grants webcam permission and WebGazer self-calibrates through normal page interaction:
+
+- sustained gaze in the lower part of the viewport scrolls the page gradually;
+- moving close to the screen enlarges the text around the current gaze point;
+- press `Esc` to leave gaze magnification.
+
+WebGazer runs in the browser and does not transmit webcam video. Its predictions are estimates, so manual controls remain available at all times. WebGazer.js is GPLv3-licensed; review its license before distributing the project outside a course prototype.
+
 ## Research framing
 
 Viewing distance is not a single universal number. OSHA suggests that a screen is generally viewed at about 50–100 cm, with the torso upright and supported, while acknowledging that text size and workstation setup matter. In a laboratory study of 24 participants, Rempel et al. found that viewing distance, character size, visual comfort, and head/torso posture interact; they did **not** produce a two-point formula for a medically optimal distance.
@@ -60,6 +74,7 @@ This project therefore treats proximity as a gentle, self-defined interaction si
 - Web article extraction: [Mozilla Readability](https://github.com/mozilla/readability)
 - Document import: Mammoth (DOCX), pdf-parse (PDF), Word Extractor (DOC)
 - Camera signal: [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision)
+- Gaze interaction: [WebGazer.js](https://webgazer.cs.brown.edu/), an in-browser webcam eye-tracking library
 
 ## Privacy and limits
 
