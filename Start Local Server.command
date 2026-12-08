@@ -13,7 +13,18 @@ if [[ ! -d node_modules ]]; then
 fi
 node server.js &
 server_pid=$!
-sleep 1
+for attempt in {1..15}; do
+  if curl --silent --fail http://127.0.0.1:4173/api/health >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+if ! curl --silent --fail http://127.0.0.1:4173/api/health >/dev/null 2>&1; then
+  echo "The local reader server did not start. Please keep this window open and try again."
+  kill "$server_pid" 2>/dev/null
+  read "?Press Return to close this window."
+  exit 1
+fi
 open "http://127.0.0.1:4173"
 echo "Proxemic Typography is running at http://127.0.0.1:4173"
 echo "Keep this Terminal window open while using the camera. Press Control-C to stop."

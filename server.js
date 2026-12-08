@@ -13,11 +13,22 @@ const app = express();
 app.use(express.json({ limit: '20kb' }));
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
 // Serve only the reader assets—not the rest of the Desktop project folder.
+app.get('/api/health', (_request, response) => response.json({ ok: true }));
+app.get('/api/pdf', async (request, response) => {
+  try {
+    const url = allowedURL(request.query.url);
+    const page = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (local Reading Room; PDF viewer)' }, signal: AbortSignal.timeout(20000) });
+    if (!page.ok) throw new Error(`The PDF source returned ${page.status}.`);
+    const bytes = Buffer.from(await page.arrayBuffer());
+    response.type('application/pdf').set('Cache-Control', 'no-store').send(bytes);
+  } catch (error) { response.status(400).json({ error: error.message || 'Could not open this PDF.' }); }
+});
 app.get(['/', '/index.html'], (_request, response) => response.sendFile(path.join(__dirname, 'index.html')));
 app.get('/style.css', (_request, response) => response.sendFile(path.join(__dirname, 'style.css')));
 app.get('/overrides.css', (_request, response) => response.sendFile(path.join(__dirname, 'overrides.css')));
 app.get('/gaze.css', (_request, response) => response.sendFile(path.join(__dirname, 'gaze.css')));
 app.get('/hallmark.css', (_request, response) => response.sendFile(path.join(__dirname, 'hallmark.css')));
+app.get('/handsfree.css', (_request, response) => response.sendFile(path.join(__dirname, 'handsfree.css')));
 app.get('/script.js', (_request, response) => response.sendFile(path.join(__dirname, 'script.js')));
 function allowedURL(value) { const url = new URL(value); if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Please enter a public http or https URL.'); if (['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(url.hostname)) throw new Error('Local network addresses are not supported.'); return url; }
 function cleanContent(content, baseURL) { const dom = new JSDOM(`<body>${content}</body>`, { url: baseURL }); dom.window.document.querySelectorAll('img').forEach((image) => { if (image.getAttribute('src')) image.src = new URL(image.getAttribute('src'), baseURL).href; }); return sanitizeHtml(dom.window.document.body.innerHTML, { allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'figure', 'figcaption', 'h1', 'h2']), allowedAttributes: { a: ['href', 'title'], img: ['src', 'alt', 'title'], '*': ['class'] }, allowedSchemes: ['http', 'https', 'data'] }); }
