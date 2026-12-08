@@ -13,80 +13,723 @@
     <link rel="stylesheet" href="handsfree.css" />
   </head>
   <body class="arrival-active">
-    <section class="arrival" id="arrival" aria-label="Hands-free reading introduction">
-      <div class="arrival-canopy" aria-hidden="true"><i class="canopy canopy-a"></i><i class="canopy canopy-b"></i><i class="canopy canopy-c"></i><i class="canopy canopy-d"></i></div>
-      <div class="arrival-sound"><span id="soundState">Sound is off</span><button class="arrival-text-button" id="soundToggle" type="button" aria-pressed="false">Enable sound</button></div>
+    <section
+      class="arrival"
+      id="arrival"
+      aria-label="Hands-free reading introduction"
+    >
+      <div class="arrival-canopy" aria-hidden="true">
+        <i class="canopy canopy-a"></i><i class="canopy canopy-b"></i
+        ><i class="canopy canopy-c"></i><i class="canopy canopy-d"></i>
+      </div>
+      <div class="arrival-sound">
+        <span id="soundState">Sound is off</span
+        ><button
+          class="arrival-text-button"
+          id="soundToggle"
+          type="button"
+          aria-pressed="false"
+        >
+          Enable sound
+        </button>
+      </div>
       <div class="arrival-stage is-active" data-arrival-step="0">
         <p class="arrival-label">Proxemic Typography</p>
-        <h1>Make room<br>to read.</h1>
-        <p class="arrival-copy">A local reading environment that responds to distance, hands, and attention without asking for more of them.</p>
-        <div class="arrival-actions"><button class="arrival-button" id="arrivalCameraButton" type="button">Allow camera</button><button class="arrival-text-button" id="arrivalSkipButton" type="button">Enter without camera</button></div>
-        <p class="arrival-privacy">Your camera stays in this browser. No image is recorded or sent away.</p>
+        <h1>Make room<br />to read.</h1>
+        <p class="arrival-copy">
+          A local reading environment that responds to distance, hands, and
+          attention without asking for more of them.
+        </p>
+        <div class="arrival-actions">
+          <button class="arrival-button" id="arrivalCameraButton" type="button">
+            Allow camera</button
+          ><button
+            class="arrival-text-button"
+            id="arrivalSkipButton"
+            type="button"
+          >
+            Enter without camera
+          </button>
+        </div>
+        <p class="arrival-privacy">
+          Your camera stays in this browser. No image is recorded or sent away.
+        </p>
       </div>
       <div class="arrival-stage" data-arrival-step="1" hidden>
         <p class="arrival-label">Hands-free navigation</p>
         <div class="gesture-orb" aria-hidden="true"><span></span></div>
-        <h2>Lift your hand<br>and sweep upward.</h2>
-        <p class="arrival-copy" id="arrivalGestureStatus">We are looking for one open hand. You can also use the button below.</p>
-        <button class="arrival-text-button gesture-continue" type="button">Continue</button>
+        <h2>Lift your hand<br />and sweep upward.</h2>
+        <p class="arrival-copy" id="arrivalGestureStatus">
+          We are looking for one open hand. You can also use the button below.
+        </p>
+        <button class="arrival-text-button gesture-continue" type="button">
+          Continue
+        </button>
       </div>
       <div class="arrival-stage" data-arrival-step="2" hidden>
         <p class="arrival-label">The project</p>
-        <h2>Dense screens quietly<br>pull bodies forward.</h2>
-        <p class="arrival-copy">This reader treats that movement as a gentle signal: it makes type larger, lines looser, and the page easier to meet from a supported position.</p>
-        <button class="arrival-text-button gesture-continue" type="button">Continue</button>
+        <h2>Dense screens quietly<br />pull bodies forward.</h2>
+        <p class="arrival-copy">
+          This reader treats that movement as a gentle signal: it makes type
+          larger, lines looser, and the page easier to meet from a supported
+          position.
+        </p>
+        <button class="arrival-text-button gesture-continue" type="button">
+          Continue
+        </button>
       </div>
       <div class="arrival-stage" data-arrival-step="3" hidden>
         <p class="arrival-label">Your reading space</p>
-        <h2>Hands guide the page.<br>You set the comfort range.</h2>
-        <p class="arrival-copy">Swipe upward to move through a text. Pinch and move your hand to adjust its size. Distance sensing can always be turned off.</p>
-        <button class="arrival-button" id="arrivalEnterButton" type="button">Enter the reading room</button>
+        <h2>Hands guide the page.<br />You set the comfort range.</h2>
+        <p class="arrival-copy">
+          Swipe upward to move through a text. Pinch and move your hand to
+          adjust its size. Distance sensing can always be turned off.
+        </p>
+        <button class="arrival-button" id="arrivalEnterButton" type="button">
+          Enter the reading room
+        </button>
       </div>
-      <video class="arrival-video" id="arrivalVideo" autoplay muted playsinline hidden></video>
+      <video
+        class="arrival-video"
+        id="arrivalVideo"
+        autoplay
+        muted
+        playsinline
+        hidden
+      ></video>
       <p class="arrival-progress" id="arrivalProgress">1 / 4</p>
     </section>
     <header class="app-header">
-      <a class="brand" href="#reader" aria-label="Reading Room home"><i></i><span>Reading<br>Room</span></a>
-      <nav aria-label="Primary navigation"><button class="nav-link active" data-view="library">Read</button><button class="nav-link" data-view="about">About the project</button></nav>
+      <a class="brand" href="#reader" aria-label="Reading Room home"
+        ><i></i><span>Reading<br />Room</span></a
+      >
+      <nav aria-label="Primary navigation">
+        <button class="nav-link active" data-view="library">Read</button
+        ><button class="nav-link" data-view="about">About the project</button>
+      </nav>
       <span class="local-mark"><i></i> local reading space</span>
     </header>
     <main>
-      <section class="view library-view" id="libraryView" data-view-panel="library">
-        <div class="library-intro"><p class="eyebrow">A reader prototype for personal comfort</p><h1>Reading should not<br>pull you <em>forward.</em></h1><p id="projectStatement">I started this project after noticing how quickly long research articles, digital-library PDFs, and weekly newsletters turn reading into a forward-leaning, breath-holding posture. This reader experiments with how each person can make dense material easier to meet from a supported position.</p></div>
-        <div class="import-grid">
-          <form class="import-card url-card" id="urlForm"><span class="card-number">01</span><h2>Open a course link</h2><p>Bring in a public library article, research essay, or long-form newsletter. The reader extracts the main text and images locally.</p><label class="sr-only" for="urlInput">Article URL</label><input id="urlInput" type="url" placeholder="https://library-or-newsletter.example/article" autocomplete="url" required /><button class="primary-button" type="submit">Make it readable <span>↗</span></button><p class="microcopy">For public HTML articles. Uses Mozilla Readability in your local server.</p></form>
-          <div class="import-card text-card"><span class="card-number">02</span><h2>Bring your own text</h2><p>Paste an excerpt or open a local document. Nothing leaves this computer.</p><label class="drop-zone" for="fileInput"><input id="fileInput" type="file" accept=".txt,.md,.html,.htm,.pdf,.doc,.docx,text/plain,text/markdown,text/html,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" /><span>Choose .txt, .md, .html, .pdf, .doc, or .docx</span></label><label class="sr-only" for="textInput">Paste text</label><textarea id="textInput" rows="5" placeholder="Or paste something you want to read…"></textarea><button class="secondary-button" id="textImportButton" type="button">Start reading <span>→</span></button></div>
+      <section
+        class="view library-view"
+        id="libraryView"
+        data-view-panel="library"
+      >
+        <div class="library-intro">
+          <p class="eyebrow">A reader prototype for personal comfort</p>
+          <h1>Reading should not<br />pull you <em>forward.</em></h1>
+          <p id="projectStatement">
+            I started this project after noticing how quickly long research
+            articles, digital-library PDFs, and weekly newsletters turn reading
+            into a forward-leaning, breath-holding posture. This reader
+            experiments with how each person can make dense material easier to
+            meet from a supported position.
+          </p>
         </div>
-        <p class="library-note">No account. No library history. The camera is optional and stays in this browser.</p>
+        <div class="import-grid">
+          <form class="import-card url-card" id="urlForm">
+            <span class="card-number">01</span>
+            <h2>Open a website</h2>
+            <p>
+              Bring in a public library article, research essay, or long-form
+              newsletter. The reader extracts the main text and images locally.
+            </p>
+            <label class="sr-only" for="urlInput">Article URL</label
+            ><input
+              id="urlInput"
+              type="url"
+              placeholder="https://library-or-newsletter.example/article"
+              autocomplete="url"
+              required
+            /><button class="primary-button" type="submit">
+              Make it readable <span>↗</span>
+            </button>
+            <p class="microcopy">
+              For public HTML articles. Uses Mozilla Readability in your local
+              server.
+            </p>
+          </form>
+          <div class="import-card text-card">
+            <span class="card-number">02</span>
+            <h2>Bring your own text</h2>
+            <p>
+              Paste an excerpt or open a local document. Nothing leaves this
+              computer.
+            </p>
+            <label class="drop-zone" for="fileInput"
+              ><input
+                id="fileInput"
+                type="file"
+                accept=".txt,.md,.html,.htm,.pdf,.doc,.docx,text/plain,text/markdown,text/html,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              /><span
+                >Choose .txt, .md, .html, .pdf, .doc, or .docx</span
+              ></label
+            ><label class="sr-only" for="textInput">Paste text</label
+            ><textarea
+              id="textInput"
+              rows="5"
+              placeholder="Or paste something you want to read…"
+            ></textarea
+            ><button
+              class="secondary-button"
+              id="textImportButton"
+              type="button"
+            >
+              Start reading <span>→</span>
+            </button>
+          </div>
+        </div>
+        <p class="library-note">
+          No account. No library history. The camera is optional and stays in
+          this browser.
+        </p>
       </section>
-      <section class="view reader-view" id="readerView" data-view-panel="reader" hidden>
-        <div class="reader-toolbar"><button class="text-button" id="newTextButton">New text</button><span id="sourceLabel">Local text</span><div class="tool-strip" aria-label="Reader tools"><button class="tool-button" id="handToggle" aria-pressed="false" aria-label="Enable hand control" title="Hand control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5a1.5 1.5 0 0 1 3 0v5V3.5a1.5 1.5 0 0 1 3 0V10V5a1.5 1.5 0 0 1 3 0v6V7a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-7 7h-1c-4 0-6-3-6-6v-3a1.5 1.5 0 0 1 3 0Z"/></svg><span>Hand</span></button><button class="tool-button" id="gazeToggle" aria-pressed="false" aria-label="Enable gaze reading" title="Gaze reading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>Gaze</span></button><button class="tool-button" id="distanceToggle" aria-pressed="true" aria-label="Toggle distance sensing" title="Distance sensing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M20 5v14M8 8h8M8 12h8M8 16h8"/></svg><span>Distance</span></button><button class="tool-button" id="distanceDockToggle" aria-expanded="true" aria-label="Show reading distance" title="Reading distance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Range</span></button><button class="tool-button" id="notesToggle" aria-expanded="false" aria-label="Open notes" title="Notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 11h8M8 15h6"/></svg><span>Notes</span></button><button class="tool-button" id="controlsToggle" aria-expanded="false" aria-label="Open manual controls" title="Manual controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="11" cy="17" r="1.5"/></svg><span>Type</span></button><button class="tool-button" id="calibrateAgain" aria-label="Recalibrate personal range" title="Recalibrate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg><span>Reset</span></button></div></div>
-        <div class="reading-tabs" id="readingTabs" role="tablist" aria-label="Open readings"></div>
-        <aside class="manual-controls" id="manualControls" hidden aria-label="Manual reading controls"><div><label for="fontChoice">Font</label><select id="fontChoice"><option value="literata">Literata</option><option value="atkinson">Atkinson Hyperlegible</option><option value="source">Source Serif 4</option></select><a href="https://fonts.google.com/" target="_blank" rel="noreferrer">Browse Google Fonts ↗</a></div><div><label for="fontSizeControl">Text size</label><input id="fontSizeControl" type="range" min="85" max="155" value="100" /><output id="fontSizeOutput">100%</output></div><div><label for="lineHeightControl">Line spacing</label><input id="lineHeightControl" type="range" min="140" max="220" value="162" /><output id="lineHeightOutput">1.62</output></div><div><label for="contrastChoice">Paper</label><select id="contrastChoice"><option value="soft">Soft paper</option><option value="high">High contrast</option></select></div><button class="text-button edit-button" id="editTextButton" aria-pressed="false">Edit imported text</button></aside>
-        <article class="article-shell" id="articleShell"><header class="article-header"><p class="eyebrow" id="articleKicker">Your reading</p><h1 id="articleTitle">Untitled text</h1><p class="article-meta" id="articleMeta"></p></header><figure class="lead-image" id="leadImage" hidden><img id="leadImageSrc" alt="" /></figure><div class="article-content" id="articleContent"></div></article>
-        <section class="pdf-reader" id="pdfReader" hidden><div class="pdf-reader-note"><span>PDF pages render only in this browser so gestures and selectable quotes stay in the reading space.</span><a id="pdfOpenLink" href="#" target="_blank" rel="noreferrer">Open source PDF</a></div><div class="pdf-canvas-stack" id="pdfCanvasStack" aria-label="PDF reading area"></div><iframe id="pdfFrame" title="Embedded PDF fallback" hidden></iframe></section>
-        <aside class="notes-panel" id="notesPanel" hidden aria-label="Reading notes">
-          <header><div><p class="eyebrow">Notebook</p><h2>Keep a trace.</h2></div><button class="text-button" id="notesClose" type="button">Close</button></header>
-          <div class="note-tabs" role="tablist" aria-label="Note tools"><button class="note-tab active" data-note-mode="write" type="button">Write</button><button class="note-tab" data-note-mode="quote" type="button">Quote</button><button class="note-tab" data-note-mode="highlight" type="button">Highlight</button><button class="note-tab" data-note-mode="draw" type="button">Draw</button></div>
-          <div class="note-mode" data-note-panel="write"><label for="noteInput">A note for later</label><textarea id="noteInput" rows="6" placeholder="Write a thought, question, or connection…"></textarea></div>
-          <div class="note-mode" data-note-panel="quote" hidden><p id="quotePreview">Select a passage in the article, then choose Quote selection.</p><button class="secondary-button" id="captureQuoteButton" type="button">Capture selected text</button></div>
-          <div class="note-mode" data-note-panel="highlight" hidden><p id="highlightPreview">Select a passage in the reading, then add a local highlight.</p><button class="secondary-button" id="applyHighlightButton" type="button">Highlight selection</button><label class="highlight-search-label" for="highlightSearch">Find a highlight</label><input id="highlightSearch" type="search" placeholder="Search highlighted passages…" /><ol class="highlight-list" id="highlightList" aria-label="Highlighted passages"></ol></div>
-          <div class="note-mode" data-note-panel="draw" hidden><p>Sketch a relationship, margin mark, or small diagram.</p><canvas id="sketchCanvas" width="640" height="360" aria-label="Drawing canvas"></canvas><button class="text-button" id="clearSketchButton" type="button">Clear drawing</button></div>
-          <div class="notes-actions"><button class="primary-button" id="saveNoteButton" type="button">Save note</button><button class="text-button" id="exportNotesButton" type="button">Export notes</button></div>
+      <section
+        class="view reader-view"
+        id="readerView"
+        data-view-panel="reader"
+        hidden
+      >
+        <div class="reader-toolbar">
+          <button class="text-button" id="newTextButton">New text</button
+          ><span id="sourceLabel">Local text</span>
+          <div class="tool-strip" aria-label="Reader tools">
+            <button
+              class="tool-button"
+              id="handToggle"
+              aria-pressed="false"
+              aria-label="Enable hand control"
+              title="Hand control"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8 12V5a1.5 1.5 0 0 1 3 0v5V3.5a1.5 1.5 0 0 1 3 0V10V5a1.5 1.5 0 0 1 3 0v6V7a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-7 7h-1c-4 0-6-3-6-6v-3a1.5 1.5 0 0 1 3 0Z"
+                /></svg
+              ><span>Hand</span></button
+            ><button
+              class="tool-button"
+              id="gazeToggle"
+              aria-pressed="false"
+              aria-label="Enable gaze reading"
+              title="Gaze reading"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"
+                />
+                <circle cx="12" cy="12" r="2.5" /></svg
+              ><span>Gaze</span></button
+            ><button
+              class="tool-button"
+              id="distanceToggle"
+              aria-pressed="true"
+              aria-label="Toggle distance sensing"
+              title="Distance sensing"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5v14M20 5v14M8 8h8M8 12h8M8 16h8" /></svg
+              ><span>Distance</span></button
+            ><button
+              class="tool-button"
+              id="distanceDockToggle"
+              aria-expanded="true"
+              aria-label="Show reading distance"
+              title="Reading distance"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 8v4l3 2" /></svg
+              ><span>Range</span></button
+            ><button
+              class="tool-button"
+              id="notesToggle"
+              aria-expanded="false"
+              aria-label="Open notes"
+              title="Notes"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h11l3 3v15H5zM8 11h8M8 15h6" /></svg
+              ><span>Notes</span></button
+            ><button
+              class="tool-button"
+              id="controlsToggle"
+              aria-expanded="false"
+              aria-label="Open manual controls"
+              title="Manual controls"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 7h14M5 12h14M5 17h14" />
+                <circle cx="9" cy="7" r="1.5" />
+                <circle cx="15" cy="12" r="1.5" />
+                <circle cx="11" cy="17" r="1.5" /></svg
+              ><span>Type</span></button
+            ><button
+              class="tool-button"
+              id="calibrateAgain"
+              aria-label="Recalibrate personal range"
+              title="Recalibrate"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" /></svg
+              ><span>Reset</span>
+            </button>
+          </div>
+        </div>
+        <div
+          class="reading-tabs"
+          id="readingTabs"
+          role="tablist"
+          aria-label="Open readings"
+        ></div>
+        <aside
+          class="manual-controls"
+          id="manualControls"
+          hidden
+          aria-label="Manual reading controls"
+        >
+          <div>
+            <label for="fontChoice">Font</label
+            ><select id="fontChoice">
+              <option value="literata">Literata</option>
+              <option value="atkinson">Atkinson Hyperlegible</option>
+              <option value="source">Source Serif 4</option></select
+            ><a
+              href="https://fonts.google.com/"
+              target="_blank"
+              rel="noreferrer"
+              >Browse Google Fonts ↗</a
+            >
+          </div>
+          <div>
+            <label for="fontSizeControl">Text size</label
+            ><input
+              id="fontSizeControl"
+              type="range"
+              min="85"
+              max="155"
+              value="100"
+            /><output id="fontSizeOutput">100%</output>
+          </div>
+          <div>
+            <label for="lineHeightControl">Line spacing</label
+            ><input
+              id="lineHeightControl"
+              type="range"
+              min="140"
+              max="220"
+              value="162"
+            /><output id="lineHeightOutput">1.62</output>
+          </div>
+          <div>
+            <label for="contrastChoice">Paper</label
+            ><select id="contrastChoice">
+              <option value="soft">Soft paper</option>
+              <option value="high">High contrast</option>
+            </select>
+          </div>
+          <button
+            class="text-button edit-button"
+            id="editTextButton"
+            aria-pressed="false"
+          >
+            Edit imported text
+          </button>
+        </aside>
+        <article class="article-shell" id="articleShell">
+          <header class="article-header">
+            <p class="eyebrow" id="articleKicker">Your reading</p>
+            <h1 id="articleTitle">Untitled text</h1>
+            <p class="article-meta" id="articleMeta"></p>
+          </header>
+          <figure class="lead-image" id="leadImage" hidden>
+            <img id="leadImageSrc" alt="" />
+          </figure>
+          <div class="article-content" id="articleContent"></div>
+        </article>
+        <section class="pdf-reader" id="pdfReader" hidden>
+          <div class="pdf-reader-note">
+            <span
+              >PDF pages render only in this browser so gestures and selectable
+              quotes stay in the reading space.</span
+            ><a id="pdfOpenLink" href="#" target="_blank" rel="noreferrer"
+              >Open source PDF</a
+            >
+          </div>
+          <div
+            class="pdf-canvas-stack"
+            id="pdfCanvasStack"
+            aria-label="PDF reading area"
+          ></div>
+          <iframe id="pdfFrame" title="Embedded PDF fallback" hidden></iframe>
+        </section>
+        <aside
+          class="notes-panel"
+          id="notesPanel"
+          hidden
+          aria-label="Reading notes"
+        >
+          <header>
+            <div>
+              <p class="eyebrow">Notebook</p>
+              <h2>Keep a trace.</h2>
+            </div>
+            <button class="text-button" id="notesClose" type="button">
+              Close
+            </button>
+          </header>
+          <div class="note-tabs" role="tablist" aria-label="Note tools">
+            <button
+              class="note-tab active"
+              data-note-mode="write"
+              type="button"
+            >
+              Write</button
+            ><button class="note-tab" data-note-mode="quote" type="button">
+              Quote</button
+            ><button class="note-tab" data-note-mode="highlight" type="button">
+              Highlight</button
+            ><button class="note-tab" data-note-mode="draw" type="button">
+              Draw
+            </button>
+          </div>
+          <div class="note-mode" data-note-panel="write">
+            <label for="noteInput">A note for later</label
+            ><textarea
+              id="noteInput"
+              rows="6"
+              placeholder="Write a thought, question, or connection…"
+            ></textarea>
+          </div>
+          <div class="note-mode" data-note-panel="quote" hidden>
+            <p id="quotePreview">
+              Select a passage in the article, then choose Quote selection.
+            </p>
+            <button
+              class="secondary-button"
+              id="captureQuoteButton"
+              type="button"
+            >
+              Capture selected text
+            </button>
+          </div>
+          <div class="note-mode" data-note-panel="highlight" hidden>
+            <p id="highlightPreview">
+              Select a passage in the reading, then add a local highlight.
+            </p>
+            <button
+              class="secondary-button"
+              id="applyHighlightButton"
+              type="button"
+            >
+              Highlight selection</button
+            ><label class="highlight-search-label" for="highlightSearch"
+              >Find a highlight</label
+            ><input
+              id="highlightSearch"
+              type="search"
+              placeholder="Search highlighted passages…"
+            />
+            <ol
+              class="highlight-list"
+              id="highlightList"
+              aria-label="Highlighted passages"
+            ></ol>
+          </div>
+          <div class="note-mode" data-note-panel="draw" hidden>
+            <p>Sketch a relationship, margin mark, or small diagram.</p>
+            <canvas
+              id="sketchCanvas"
+              width="640"
+              height="360"
+              aria-label="Drawing canvas"
+            ></canvas
+            ><button class="text-button" id="clearSketchButton" type="button">
+              Clear drawing
+            </button>
+          </div>
+          <div class="notes-actions">
+            <button class="primary-button" id="saveNoteButton" type="button">
+              Save note</button
+            ><button class="text-button" id="exportNotesButton" type="button">
+              Export notes
+            </button>
+          </div>
           <ol class="notes-list" id="notesList" aria-label="Saved notes"></ol>
         </aside>
-        <aside class="proximity-dock" id="proximityDock" aria-live="polite"><header><div><span class="eyebrow">Reading distance</span><strong id="postureLabel">comfortable</strong></div><button class="dock-close" id="distanceDockClose" type="button" aria-label="Hide reading distance panel">Hide</button></header><div class="distance-ring"><span id="distanceText">60</span><small>cm</small></div><p id="sensorStatus">Use the slider or calibrate your camera.</p><label for="demoRange">Demo distance</label><input id="demoRange" type="range" min="15" max="75" value="60" /></aside>
+        <aside class="proximity-dock" id="proximityDock" aria-live="polite">
+          <header>
+            <div>
+              <span class="eyebrow">Reading distance</span
+              ><strong id="postureLabel">comfortable</strong>
+            </div>
+            <button
+              class="dock-close"
+              id="distanceDockClose"
+              type="button"
+              aria-label="Hide reading distance panel"
+            >
+              Hide
+            </button>
+          </header>
+          <div class="distance-ring">
+            <span id="distanceText">60</span><small>cm</small>
+          </div>
+          <p id="sensorStatus">Use the slider or calibrate your camera.</p>
+          <label for="demoRange">Demo distance</label
+          ><input id="demoRange" type="range" min="15" max="75" value="60" />
+        </aside>
       </section>
-      <section class="view about-view" id="aboutView" data-view-panel="about" hidden>
-        <section class="about-hero"><p class="eyebrow">About the project</p><h1>A page that<br>moves <em>toward</em> you.</h1><p>Proxemic Typography is a reading interface for the moments when attention pulls a body too close to a screen. It makes text more available without asking the reader to perform wellness.</p></section>
-        <section class="about-essay"><aside><span class="eyebrow">A small refusal</span><p>Scroll slowly.</p></aside><div><p class="lede">The web is very good at asking us to come closer: another tab, smaller type, denser feeds. This project gives the reader a little more room to return to their chair.</p><blockquote>What would it mean for an interface to make room, rather than ask for more?</blockquote><p>When a reader chooses a comfortable position, the interface stores only the size of their face inside the current browser tab. If that face becomes larger in the camera frame, the text grows, lines loosen, and the paper warms. It is a gentle proxy—not a diagnosis and not a precise measurement.</p></div></section>
-        <section class="theory-grid"><article><span>01 / PROXEMICS</span><p>Distance can be interaction: a relation between bodies and systems.</p></article><article><span>02 / CALM TECH</span><p>Care can work at the edge of attention without making a performance of concern.</p></article><article><span>03 / EMBODIMENT</span><p>Reading happens through breath, eyes, shoulders, chairs, and rooms—not only the mind.</p></article></section><p class="evidence-note">This tool does not diagnose a “healthy” distance. It asks each reader to set a personal comfort range: supported-backrest, upright reading, and closest readable. That design is informed by ergonomics guidance to read with torso support and by studies showing that viewing distance, character size, and individual visual comfort interact. <a href="https://www.osha.gov/etools/computer-workstations/components/monitors" target="_blank" rel="noreferrer">OSHA guidance ↗</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/17915601/" target="_blank" rel="noreferrer">Rempel et al., 2007 ↗</a></p>
+      <section
+        class="view about-view"
+        id="aboutView"
+        data-view-panel="about"
+        hidden
+      >
+        <section class="about-hero">
+          <p class="eyebrow">About the project</p>
+          <h1>A page that<br />moves <em>toward</em> you.</h1>
+          <p>
+            Proxemic Typography is a reading interface for the moments when
+            attention pulls a body too close to a screen. It makes text more
+            available without asking the reader to perform wellness.
+          </p>
+        </section>
+        <section class="about-essay">
+          <aside>
+            <span class="eyebrow">A small refusal</span>
+            <p>Scroll slowly.</p>
+          </aside>
+          <div>
+            <p class="lede">
+              The web is very good at asking us to come closer: another tab,
+              smaller type, denser feeds. This project gives the reader a little
+              more room to return to their chair.
+            </p>
+            <blockquote>
+              What would it mean for an interface to make room, rather than ask
+              for more?
+            </blockquote>
+            <p>
+              When a reader chooses a comfortable position, the interface stores
+              only the size of their face inside the current browser tab. If
+              that face becomes larger in the camera frame, the text grows,
+              lines loosen, and the paper warms. It is a gentle proxy—not a
+              diagnosis and not a precise measurement.
+            </p>
+          </div>
+        </section>
+        <section class="theory-grid">
+          <article>
+            <span>01 / PROXEMICS</span>
+            <p>
+              Distance can be interaction: a relation between bodies and
+              systems.
+            </p>
+          </article>
+          <article>
+            <span>02 / CALM TECH</span>
+            <p>
+              Care can work at the edge of attention without making a
+              performance of concern.
+            </p>
+          </article>
+          <article>
+            <span>03 / EMBODIMENT</span>
+            <p>
+              Reading happens through breath, eyes, shoulders, chairs, and
+              rooms—not only the mind.
+            </p>
+          </article>
+        </section>
+        <p class="evidence-note">
+          This tool does not diagnose a “healthy” distance. It asks each reader
+          to set a personal comfort range: supported-backrest, upright reading,
+          and closest readable. That design is informed by ergonomics guidance
+          to read with torso support and by studies showing that viewing
+          distance, character size, and individual visual comfort interact.
+          <a
+            href="https://www.osha.gov/etools/computer-workstations/components/monitors"
+            target="_blank"
+            rel="noreferrer"
+            >OSHA guidance ↗</a
+          >
+          ·
+          <a
+            href="https://pubmed.ncbi.nlm.nih.gov/17915601/"
+            target="_blank"
+            rel="noreferrer"
+            >Rempel et al., 2007 ↗</a
+          >
+        </p>
       </section>
     </main>
-    <section class="library-demo" id="libraryDemo" aria-label="Reading Room walkthrough" hidden><svg class="library-demo-line" id="libraryDemoLine" aria-hidden="true"><path id="libraryDemoPath" /></svg><div class="library-demo-callout" id="libraryDemoCallout" role="dialog" aria-labelledby="libraryDemoTitle"><div class="library-demo-topline"><p class="eyebrow">A short walkthrough</p><p class="library-demo-count" id="libraryDemoCount">1 / 4</p></div><div class="library-demo-glyph" id="libraryDemoGlyph" aria-hidden="true">↟</div><h2 id="libraryDemoTitle">Use your hand as a quiet page control.</h2><p id="libraryDemoCopy">When camera access is enabled, an upward sweep moves through the reading space. During this walkthrough, make an OK sign—touch thumb and index finger—to continue.</p><p class="library-demo-gesture" id="libraryDemoGesture">Gesture available: <strong>OK sign</strong> = Next</p><div class="library-demo-actions"><button class="primary-button" id="libraryDemoNext" type="button">Next</button><button class="text-button" id="libraryDemoSkip" type="button">Skip walkthrough</button></div></div></section>
-    <section class="reader-demo" id="readerDemo" aria-label="Reader tools walkthrough" hidden><svg class="library-demo-line" id="readerDemoLine" aria-hidden="true"><path id="readerDemoPath" /></svg><div class="library-demo-callout" id="readerDemoCallout" role="dialog" aria-labelledby="readerDemoTitle"><div class="library-demo-topline"><p class="eyebrow">Reader tools</p><p class="library-demo-count" id="readerDemoCount">1 / 6</p></div><div class="library-demo-glyph" id="readerDemoGlyph" aria-hidden="true">✦</div><h2 id="readerDemoTitle">Tools appear when they help.</h2><p id="readerDemoCopy">Each tool is optional and local to this reading session.</p><p class="library-demo-gesture">With hand control on, make an <strong>OK sign</strong> to continue or close this guide.</p><div class="library-demo-actions"><button class="text-button" id="readerDemoPrevious" type="button">Previous</button><button class="primary-button" id="readerDemoNext" type="button">Next</button><button class="text-button" id="readerDemoSkip" type="button">Skip guide</button></div></div></section>
-    <section class="calibration" id="calibration" role="dialog" aria-modal="true" aria-labelledby="calibrationTitle" hidden><div class="calibration-card"><p class="eyebrow">Set your personal comfort range</p><h2 id="calibrationTitle">Start upright.<br><em>Then map your range.</em></h2><p id="calibrationDescription">This is not a medical “best distance.” It maps your own supported-backrest, upright reading, and closest-readable positions using temporary face-size signals. No image is stored or uploaded.</p><p class="range-step" id="rangeStep">Step 1 of 3 · sit upright, shoulders supported.</p><div class="calibration-actions"><button class="primary-button" id="startCameraButton" type="button">Enable camera</button><button class="primary-button" id="confirmDistanceButton" type="button" disabled>Save upright position</button><button class="text-button" id="skipCameraButton" type="button">Use manual controls instead</button></div><p class="microcopy" id="calibrationMessage">You can recalibrate anytime.</p></div></section>
-    <section class="care-demo" id="careDemo" role="dialog" aria-modal="true" aria-labelledby="careDemoTitle" hidden><div class="care-demo-card"><div class="care-demo-motion" aria-hidden="true"><span class="demo-type demo-type-a">Reading</span><span class="demo-type demo-type-b">Reading</span><span class="demo-type demo-type-c">Reading</span><i></i></div><p class="eyebrow">Your text is ready</p><h2 id="careDemoTitle">A short guide to<br>your reading tools.</h2><p>Hand sweeps move through the text. Pinch-and-lift changes type size. Notes, highlights, and distance sensing are optional—turn each one on only when it helps.</p><div class="care-demo-actions"><button class="primary-button" id="careDemoContinue" type="button">Set or use my range</button><button class="text-button" id="careDemoManual" type="button">Start reading</button></div></div></section>
-    <div class="camera-preview" id="cameraPreview" hidden><video id="cameraVideo" autoplay muted playsinline></video><canvas id="handModelCanvas" width="260" height="180" aria-label="Detected hand gesture model"></canvas><p id="cameraMessage">Camera off</p></div><div class="toast" id="toast" role="status"></div><script src="https://webgazer.cs.brown.edu/webgazer.js" defer></script><script src="script.js" defer></script>
+    <section
+      class="library-demo"
+      id="libraryDemo"
+      aria-label="Reading Room walkthrough"
+      hidden
+    >
+      <svg class="library-demo-line" id="libraryDemoLine" aria-hidden="true">
+        <path id="libraryDemoPath" />
+      </svg>
+      <div
+        class="library-demo-callout"
+        id="libraryDemoCallout"
+        role="dialog"
+        aria-labelledby="libraryDemoTitle"
+      >
+        <div class="library-demo-topline">
+          <p class="eyebrow">A short walkthrough</p>
+          <p class="library-demo-count" id="libraryDemoCount">1 / 4</p>
+        </div>
+        <div
+          class="library-demo-glyph"
+          id="libraryDemoGlyph"
+          aria-hidden="true"
+        >
+          ↟
+        </div>
+        <h2 id="libraryDemoTitle">Use your hand as a quiet page control.</h2>
+        <p id="libraryDemoCopy">
+          When camera access is enabled, an upward sweep moves through the
+          reading space. During this walkthrough, make an OK sign—touch thumb
+          and index finger—to continue.
+        </p>
+        <p class="library-demo-gesture" id="libraryDemoGesture">
+          Gesture available: <strong>OK sign</strong> = Next
+        </p>
+        <div class="library-demo-actions">
+          <button class="primary-button" id="libraryDemoNext" type="button">
+            Next</button
+          ><button class="text-button" id="libraryDemoSkip" type="button">
+            Skip walkthrough
+          </button>
+        </div>
+      </div>
+    </section>
+    <section
+      class="reader-demo"
+      id="readerDemo"
+      aria-label="Reader tools walkthrough"
+      hidden
+    >
+      <svg class="library-demo-line" id="readerDemoLine" aria-hidden="true">
+        <path id="readerDemoPath" />
+      </svg>
+      <div
+        class="library-demo-callout"
+        id="readerDemoCallout"
+        role="dialog"
+        aria-labelledby="readerDemoTitle"
+      >
+        <div class="library-demo-topline">
+          <p class="eyebrow">Reader tools</p>
+          <p class="library-demo-count" id="readerDemoCount">1 / 6</p>
+        </div>
+        <div class="library-demo-glyph" id="readerDemoGlyph" aria-hidden="true">
+          ✦
+        </div>
+        <h2 id="readerDemoTitle">Tools appear when they help.</h2>
+        <p id="readerDemoCopy">
+          Each tool is optional and local to this reading session.
+        </p>
+        <p class="library-demo-gesture">
+          With hand control on, make an <strong>OK sign</strong> to continue or
+          close this guide.
+        </p>
+        <div class="library-demo-actions">
+          <button class="text-button" id="readerDemoPrevious" type="button">
+            Previous</button
+          ><button class="primary-button" id="readerDemoNext" type="button">
+            Next</button
+          ><button class="text-button" id="readerDemoSkip" type="button">
+            Skip guide
+          </button>
+        </div>
+      </div>
+    </section>
+    <section
+      class="calibration"
+      id="calibration"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="calibrationTitle"
+      hidden
+    >
+      <div class="calibration-card">
+        <p class="eyebrow">Set your personal comfort range</p>
+        <h2 id="calibrationTitle">
+          Start upright.<br /><em>Then map your range.</em>
+        </h2>
+        <p id="calibrationDescription">
+          This is not a medical “best distance.” It maps your own
+          supported-backrest, upright reading, and closest-readable positions
+          using temporary face-size signals. No image is stored or uploaded.
+        </p>
+        <p class="range-step" id="rangeStep">
+          Step 1 of 3 · sit upright, shoulders supported.
+        </p>
+        <div class="calibration-actions">
+          <button class="primary-button" id="startCameraButton" type="button">
+            Enable camera</button
+          ><button
+            class="primary-button"
+            id="confirmDistanceButton"
+            type="button"
+            disabled
+          >
+            Save upright position</button
+          ><button class="text-button" id="skipCameraButton" type="button">
+            Use manual controls instead
+          </button>
+        </div>
+        <p class="microcopy" id="calibrationMessage">
+          You can recalibrate anytime.
+        </p>
+      </div>
+    </section>
+    <section
+      class="care-demo"
+      id="careDemo"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="careDemoTitle"
+      hidden
+    >
+      <div class="care-demo-card">
+        <div class="care-demo-motion" aria-hidden="true">
+          <span class="demo-type demo-type-a">Reading</span
+          ><span class="demo-type demo-type-b">Reading</span
+          ><span class="demo-type demo-type-c">Reading</span><i></i>
+        </div>
+        <p class="eyebrow">Your text is ready</p>
+        <h2 id="careDemoTitle">A short guide to<br />your reading tools.</h2>
+        <p>
+          Hand sweeps move through the text. Pinch-and-lift changes type size.
+          Notes, highlights, and distance sensing are optional—turn each one on
+          only when it helps.
+        </p>
+        <div class="care-demo-actions">
+          <button class="primary-button" id="careDemoContinue" type="button">
+            Set or use my range</button
+          ><button class="text-button" id="careDemoManual" type="button">
+            Start reading
+          </button>
+        </div>
+      </div>
+    </section>
+    <div class="camera-preview" id="cameraPreview" hidden>
+      <video id="cameraVideo" autoplay muted playsinline></video
+      ><canvas
+        id="handModelCanvas"
+        width="260"
+        height="180"
+        aria-label="Detected hand gesture model"
+      ></canvas>
+      <p id="cameraMessage">Camera off</p>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="https://webgazer.cs.brown.edu/webgazer.js" defer></script>
+    <script src="script.js" defer></script>
   </body>
 </html>
