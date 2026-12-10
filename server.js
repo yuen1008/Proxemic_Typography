@@ -10,6 +10,10 @@ const fs = require('fs/promises');
 const os = require('os');
 const crypto = require('crypto');
 const app = express();
+app.use((request, response, next) => {
+  if (/\.(?:html|css|js|glsl)$/i.test(request.path) || request.path === '/') response.set('Cache-Control', 'no-store');
+  next();
+});
 app.use(express.json({ limit: '20kb' }));
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
 // Serve only the reader assets—not the rest of the Desktop project folder.
@@ -29,7 +33,9 @@ app.get('/overrides.css', (_request, response) => response.sendFile(path.join(__
 app.get('/gaze.css', (_request, response) => response.sendFile(path.join(__dirname, 'gaze.css')));
 app.get('/hallmark.css', (_request, response) => response.sendFile(path.join(__dirname, 'hallmark.css')));
 app.get('/handsfree.css', (_request, response) => response.sendFile(path.join(__dirname, 'handsfree.css')));
+app.use('/assets', express.static(path.join(__dirname, 'assets'), { cacheControl: false }));
 app.get('/script.js', (_request, response) => response.sendFile(path.join(__dirname, 'script.js')));
+app.get('/gesture-guide.glsl', (_request, response) => response.type('text/plain').sendFile(path.join(__dirname, 'gesture-guide.glsl')));
 function allowedURL(value) { const url = new URL(value); if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Please enter a public http or https URL.'); if (['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(url.hostname)) throw new Error('Local network addresses are not supported.'); return url; }
 function cleanContent(content, baseURL) { const dom = new JSDOM(`<body>${content}</body>`, { url: baseURL }); dom.window.document.querySelectorAll('img').forEach((image) => { if (image.getAttribute('src')) image.src = new URL(image.getAttribute('src'), baseURL).href; }); return sanitizeHtml(dom.window.document.body.innerHTML, { allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'figure', 'figcaption', 'h1', 'h2']), allowedAttributes: { a: ['href', 'title'], img: ['src', 'alt', 'title'], '*': ['class'] }, allowedSchemes: ['http', 'https', 'data'] }); }
 function plainTextHTML(value) { return value.trim().split(/\n\s*\n/).filter(Boolean).map((paragraph) => `<p>${sanitizeHtml(paragraph, { allowedTags: [], allowedAttributes: {} }).replace(/\n/g, '<br>')}</p>`).join(''); }

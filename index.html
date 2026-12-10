@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="overrides.css" />
     <link rel="stylesheet" href="gaze.css" />
     <link rel="stylesheet" href="hallmark.css" />
-    <link rel="stylesheet" href="handsfree.css" />
+    <link rel="stylesheet" href="handsfree.css?v=gesture-gifs-1" />
   </head>
   <body class="arrival-active">
     <section
@@ -57,14 +57,20 @@
       </div>
       <div class="arrival-stage" data-arrival-step="1" hidden>
         <p class="arrival-label">Hands-free navigation</p>
-        <div class="gesture-orb" aria-hidden="true"><span></span></div>
-        <h2>Lift your hand<br />and sweep upward.</h2>
+        <div class="gesture-gif-guide" aria-label="Hand gesture guide">
+          <figure class="gesture-gif gesture-gif-primary">
+            <img id="gestureGuideImage" src="assets/gestures/scroll-down.gif" alt="Scroll down gesture: move the page downward" />
+            <figcaption><span id="gestureGuideCount">1 / 4</span><span id="gestureGuideCaption">Scroll down · move the page downward</span></figcaption>
+          </figure>
+          <div class="gesture-gif-actions">
+            <button class="arrival-text-button" id="gestureGuidePrevious" type="button" disabled>Previous</button>
+            <button class="arrival-button gesture-continue" id="gestureGuideNext" type="button">Next gesture</button>
+          </div>
+        </div>
+        <h2>Four gestures.<br />One quiet reader.</h2>
         <p class="arrival-copy" id="arrivalGestureStatus">
-          We are looking for one open hand. You can also use the button below.
+          See one gesture at a time. Use Next, an upward sweep, or an OK sign to continue. Point left for previous.
         </p>
-        <button class="arrival-text-button gesture-continue" type="button">
-          Continue
-        </button>
       </div>
       <div class="arrival-stage" data-arrival-step="2" hidden>
         <p class="arrival-label">The project</p>
@@ -687,6 +693,11 @@
           You can recalibrate anytime.
         </p>
       </div>
+    </section>
+    <section class="gaze-calibration" id="gazeCalibration" aria-live="polite" hidden>
+      <p id="gazeCalibrationCopy">Look at the dot, then click it once.</p>
+      <button id="gazeCalibrationPoint" type="button" aria-label="Gaze calibration point"></button>
+      <button class="text-button" id="gazeCalibrationSkip" type="button">Skip calibration</button>
     </section>
     <section
       class="care-demo"

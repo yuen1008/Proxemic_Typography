@@ -8,7 +8,7 @@ let manualScale = 1, manualLeading = 1.62, highContrast = false;
 let currentObjectURL = null, gazeEnabled = false, gazeLowSince = null, lastGazeScroll = 0, gazeZoomDismissedUntil = 0;
 let cameraStream = null, visionRuntime = null, handDetector = null, handLoopRunning = false, handControlEnabled = false;
 let lastHandPoint = null, lastHandSampleAt = 0, lastGestureAt = 0, zoomPinchY = null;
-let arrivalStep = 0, ambientContext = null, ambientNodes = [], careDemoSeen = false, distanceDetectionEnabled = true;
+let arrivalStep = 0, gestureGuideStep = 0, ambientContext = null, ambientNodes = [], careDemoSeen = false, distanceDetectionEnabled = true;
 let noteMode = 'write', quoteDraft = '', savedNotes = [], highlights = [], drawing = false, sketchDirty = false;
 let activePDFRender = 0;
 let readingTabs = [], activeReadingTab = null;
@@ -29,6 +29,12 @@ const readerDemoSteps = [
   { target: '#distanceDockToggle', glyph: '◌', title: 'Your range', copy: 'Open the floating reading-distance panel to see or adjust the current range without leaving the text.' },
   { target: '#notesToggle', glyph: '✎', title: 'Notebook', copy: 'Save typed notes, quotes, sketches, and local highlights. Search your highlighted passages from the notebook.' },
   { target: '#controlsToggle', glyph: '≡', title: 'Manual type controls', copy: 'Choose a font, size, line spacing, and paper manually. The reset icon beside this tool recalibrates your saved range.' }
+];
+const gestureGuideSteps = [
+  { src: 'assets/gestures/scroll-down.gif', alt: 'Scroll down gesture: move the page downward', label: 'Scroll down · move the page downward' },
+  { src: 'assets/gestures/scroll-up.gif', alt: 'Scroll up gesture: move the page upward', label: 'Scroll up · move the page upward' },
+  { src: 'assets/gestures/point-left.gif', alt: 'Point left gesture: go back to the previous page', label: 'Point left · go back' },
+  { src: 'assets/gestures/ok.gif', alt: 'OK gesture: confirm or select', label: 'OK · confirm and select' }
 ];
 
 function setView(view) {
@@ -103,6 +109,15 @@ function positionReaderDemo() {
 }
 function toast(message) { const item = $('#toast'); item.textContent = message; item.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => item.classList.remove('show'), 3600); }
 function setToolButton(button, pressed, label) { button.setAttribute('aria-pressed', String(pressed)); button.classList.toggle('is-on', pressed); const text = button.querySelector('span'); if (text) text.textContent = label; }
+function drawGestureFallback(canvas) { const c = canvas.getContext('2d'), w = canvas.width = 640, h = canvas.height = 500; c.fillStyle = '#07110e'; c.fillRect(0,0,w,h); c.strokeStyle = '#f6c18d'; c.lineWidth = 72; c.lineCap = 'round'; [[[310,375],[310,130]],[[245,365],[205,180]],[[370,365],[420,190]],[[430,390],[500,265]],[[235,380],[115,285]]].forEach(([a,b])=>{c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();}); c.beginPath();c.arc(320,365,115,0,Math.PI*2);c.fillStyle='#f6c18d';c.fill();c.strokeStyle='#ff6f1b';c.lineWidth=8;[[310,125,48],[115,280,42],[500,260,42]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();});c.fillStyle='#ff6f1b';c.font='600 24px sans-serif';c.fillText('↑ sweep',42,52);c.fillText('OK continue',390,52);c.fillText('← previous',42,465); }
+async function startGestureShader() {
+  const canvas = $('#gestureShader'); if (!canvas) return;
+  const gl = canvas.getContext('webgl'); if (!gl) { drawGestureFallback(canvas); return; }
+  let source; try { const response = await fetch('/gesture-guide.glsl'); if (!response.ok) throw new Error('missing shader'); source = await response.text(); } catch { drawGestureFallback(canvas); return; } const fragment = `${source}\nvoid main(){mainImage(gl_FragColor,gl_FragCoord.xy);}`;
+  const vertex = 'attribute vec2 p; void main(){gl_Position=vec4(p,0.0,1.0);}';
+  const compile = (type, source) => { const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader); if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader)); return shader; };
+  try { const program = gl.createProgram(); gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex)); gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment)); gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program)); canvas.closest('.gesture-visual')?.classList.add('shader-ready'); const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); const position = gl.getAttribLocation(program, 'p'); const resolution = gl.getUniformLocation(program, 'iResolution'), time = gl.getUniformLocation(program, 'iTime'); const draw = (now) => { const ratio = Math.min(devicePixelRatio || 1, 2), width = Math.floor(canvas.clientWidth * ratio), height = Math.floor(canvas.clientHeight * ratio); if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; gl.viewport(0,0,width,height); } gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0); gl.uniform3f(resolution, width, height, 1); gl.uniform1f(time, now * .001); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw); }; requestAnimationFrame(draw); } catch { canvas.closest('.gesture-visual')?.classList.remove('shader-ready'); }
+}
 async function readServerResponse(response) {
   const raw = await response.text();
   try { return JSON.parse(raw); }
@@ -241,6 +256,15 @@ function setArrivalStep(step) {
   document.querySelectorAll('[data-arrival-step]').forEach((stage) => { const active = +stage.dataset.arrivalStep === arrivalStep; stage.hidden = !active; stage.classList.toggle('is-active', active); });
   $('#arrivalProgress').textContent = `${arrivalStep + 1} / 4`;
 }
+function setGestureGuideStep(step) {
+  gestureGuideStep = Math.max(0, Math.min(gestureGuideSteps.length - 1, step));
+  const item = gestureGuideSteps[gestureGuideStep];
+  $('#gestureGuideImage').src = item.src; $('#gestureGuideImage').alt = item.alt;
+  $('#gestureGuideCount').textContent = `${gestureGuideStep + 1} / ${gestureGuideSteps.length}`;
+  $('#gestureGuideCaption').textContent = item.label;
+  $('#gestureGuidePrevious').disabled = gestureGuideStep === 0;
+  $('#gestureGuideNext').textContent = gestureGuideStep === gestureGuideSteps.length - 1 ? 'Continue' : 'Next gesture';
+}
 async function finishArrival() {
   $('#arrival').classList.add('is-complete'); body.classList.remove('arrival-active'); setView('library');
   if (cameraStream && handDetector) {
@@ -249,7 +273,7 @@ async function finishArrival() {
     handControlEnabled = true; setToolButton($('#handToggle'), true, 'Hand');
   }
 }
-function advanceArrival() { if (arrivalStep < 3) setArrivalStep(arrivalStep + 1); else finishArrival(); }
+function advanceArrival() { if (arrivalStep === 1 && gestureGuideStep < gestureGuideSteps.length - 1) { setGestureGuideStep(gestureGuideStep + 1); return; } if (arrivalStep < 3) setArrivalStep(arrivalStep + 1); else finishArrival(); }
 function adjustManualScale(amount) {
   manualScale = Math.max(.85, Math.min(1.55, manualScale + amount));
   const value = Math.round(manualScale * 100); $('#fontSizeControl').value = value; $('#fontSizeOutput').textContent = `${value}%`;
@@ -279,6 +303,10 @@ function handleHandLandmarks(landmarks) {
   const dx = index.x - lastHandPoint.x, dy = index.y - lastHandPoint.y;
   lastHandPoint = { x: index.x, y: index.y }; lastHandSampleAt = now;
   if (now - lastGestureAt < 900) return;
+  const pointsLeft = index.x < landmarks[5].x - .06;
+  if (body.classList.contains('arrival-active') && arrivalStep === 1 && pointsLeft && !pinch) { lastGestureAt = now; setGestureGuideStep(gestureGuideStep - 1); return; }
+  if (body.classList.contains('arrival-active') && pinch) { lastGestureAt = now; advanceArrival(); return; }
+  if ((readerDemoActive || libraryDemoActive) && pointsLeft && !pinch) { lastGestureAt = now; if (readerDemoActive) setReaderDemoStep(readerDemoStep - 1); else if (performance.now() >= libraryDemoReadyAt) setLibraryDemoStep(libraryDemoStep - 1); return; }
   if (readerDemoActive && pinch) { lastGestureAt = now; advanceReaderDemo(); return; }
   if (libraryDemoActive && pinch) { if (performance.now() >= libraryDemoReadyAt) { lastGestureAt = now; advanceLibraryDemo(); } return; }
   if (body.classList.contains('arrival-active') && dy < -.13) { lastGestureAt = now; advanceArrival(); return; }
@@ -377,6 +405,7 @@ $('#editTextButton').addEventListener('click', () => { const editing = articleCo
 $('#arrivalCameraButton').addEventListener('click', enableHandsForArrival);
 $('#arrivalSkipButton').addEventListener('click', () => setArrivalStep(1));
 document.querySelectorAll('.gesture-continue').forEach((button) => button.addEventListener('click', advanceArrival));
+$('#gestureGuidePrevious').addEventListener('click', () => setGestureGuideStep(gestureGuideStep - 1));
 $('#arrivalEnterButton').addEventListener('click', finishArrival);
 $('#soundToggle').addEventListener('click', () => toggleAmbient());
 $('#handToggle').addEventListener('click', toggleHandControl);
@@ -563,7 +592,8 @@ function handleGaze(data) {
   const now = performance.now();
   if (data.y > window.innerHeight * .82) {
     gazeLowSince ??= now;
-    if (now - gazeLowSince > 750 && now - lastGazeScroll > 45) { window.scrollBy({ top: 10, behavior: 'smooth' }); lastGazeScroll = now; }
+    const scroller = $('#articleShell').hidden ? $('#pdfReader') : $('#articleShell');
+    if (now - gazeLowSince > 750 && now - lastGazeScroll > 45) { scroller.scrollBy({ top: 10, behavior: 'smooth' }); lastGazeScroll = now; }
   } else gazeLowSince = null;
   if (currentProximity > .7 && now > gazeZoomDismissedUntil && !$('#articleShell').hidden) {
     const box = $('#articleShell').getBoundingClientRect();
@@ -573,6 +603,11 @@ function handleGaze(data) {
     $('#readerView').classList.add('gaze-zoom');
   }
 }
+let gazeCalibrated = false, gazeCalibrationStep = 0;
+const gazePoints = [[50,50],[20,24],[80,24],[20,76],[80,76]];
+function positionGazePoint() { const point = gazePoints[gazeCalibrationStep], button = $('#gazeCalibrationPoint'); button.style.left = `${point[0]}%`; button.style.top = `${point[1]}%`; $('#gazeCalibrationCopy').textContent = `Calibration ${gazeCalibrationStep + 1} / ${gazePoints.length}: look at the dot, then click it once.`; }
+function beginGazeCalibration() { gazeCalibrationStep = 0; $('#gazeCalibration').hidden = false; positionGazePoint(); }
+function completeGazeCalibration() { gazeCalibrated = true; $('#gazeCalibration').hidden = true; gazeEnabled = true; setToolButton($('#gazeToggle'), true, 'Gaze'); toast('Gaze reading is calibrated. Look near the lower edge of the reading panel to scroll.'); }
 async function toggleGazeReading() {
   const button = $('#gazeToggle');
   if (gazeEnabled) { gazeEnabled = false; setToolButton(button, false, 'Gaze'); exitGazeZoom(); window.webgazer?.pause?.(); return; }
@@ -581,9 +616,11 @@ async function toggleGazeReading() {
     window.saveDataAcrossSessions = false;
     window.webgazer.setGazeListener(handleGaze).begin();
     ['showVideoPreview', 'showPredictionPoints', 'showFaceOverlay', 'showFaceFeedbackBox'].forEach((method) => window.webgazer[method]?.(false));
-    gazeEnabled = true; setToolButton(button, true, 'Gaze'); toast('Gaze reading is on. Look near the bottom to scroll; press Esc to exit magnification.');
+    beginGazeCalibration(); toast('Set five gaze points before gaze reading begins.');
   } catch (error) { toast(`WebGazer could not start: ${error.message || error.name}`); }
 }
+$('#gazeCalibrationPoint').addEventListener('click', (event) => { window.webgazer?.recordScreenPosition?.(event.clientX, event.clientY, 'click'); gazeCalibrationStep += 1; if (gazeCalibrationStep >= gazePoints.length) completeGazeCalibration(); else positionGazePoint(); });
+$('#gazeCalibrationSkip').addEventListener('click', completeGazeCalibration);
 $('#gazeToggle').addEventListener('click', toggleGazeReading);
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') exitGazeZoom(); });
 renderProximity();
