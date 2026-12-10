@@ -303,13 +303,15 @@ function handleHandLandmarks(landmarks) {
   const dx = index.x - lastHandPoint.x, dy = index.y - lastHandPoint.y;
   lastHandPoint = { x: index.x, y: index.y }; lastHandSampleAt = now;
   if (now - lastGestureAt < 900) return;
-  const pointsLeft = index.x < landmarks[5].x - .06;
-  if (body.classList.contains('arrival-active') && arrivalStep === 1 && pointsLeft && !pinch) { lastGestureAt = now; setGestureGuideStep(gestureGuideStep - 1); return; }
+  const indexKnuckle = landmarks[5];
+  const pointsLeft = index.x < indexKnuckle.x - .025 && Math.hypot(index.x - indexKnuckle.x, index.y - indexKnuckle.y) > .085;
+  if (body.classList.contains('arrival-active') && pointsLeft && !pinch) { lastGestureAt = now; if (arrivalStep === 1) setGestureGuideStep(gestureGuideStep - 1); else setArrivalStep(Math.max(0, arrivalStep - 1)); toast('Point left: previous page'); return; }
   if (body.classList.contains('arrival-active') && pinch) { lastGestureAt = now; advanceArrival(); return; }
   if ((readerDemoActive || libraryDemoActive) && pointsLeft && !pinch) { lastGestureAt = now; if (readerDemoActive) setReaderDemoStep(readerDemoStep - 1); else if (performance.now() >= libraryDemoReadyAt) setLibraryDemoStep(libraryDemoStep - 1); return; }
   if (readerDemoActive && pinch) { lastGestureAt = now; advanceReaderDemo(); return; }
   if (libraryDemoActive && pinch) { if (performance.now() >= libraryDemoReadyAt) { lastGestureAt = now; advanceLibraryDemo(); } return; }
-  if (body.classList.contains('arrival-active') && dy < -.13) { lastGestureAt = now; advanceArrival(); return; }
+  if (body.classList.contains('arrival-active') && dy > .13) { lastGestureAt = now; advanceArrival(); return; }
+  if (body.classList.contains('arrival-active') && dy < -.13) { lastGestureAt = now; if (arrivalStep === 1) setGestureGuideStep(gestureGuideStep - 1); else setArrivalStep(Math.max(0, arrivalStep - 1)); return; }
   if (!handControlEnabled || body.classList.contains('arrival-active') || pinch) return;
   if ($('#readerView').hidden && dy < -.14 && focusProjectStatement()) { lastGestureAt = now; toast('A place to begin.'); return; }
   const scroller = $('#readerView').hidden ? window : ($('#articleShell').hidden ? $('#pdfReader') : $('#articleShell'));
